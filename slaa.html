@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Estratégias Financeiras</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-simulate {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-simulate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .strategies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .strategy-card {
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s;
+        }
+
+        .strategy-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+
+        .strategy-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .strategy-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            margin-right: 15px;
+        }
+
+        .icon-poupanca { background: #e3f2fd; }
+        .icon-cdb { background: #f3e5f5; }
+        .icon-fundos { background: #fff3e0; }
+        .icon-acoes { background: #e8f5e9; }
+        .icon-cripto { background: #fce4ec; }
+
+        .strategy-card h3 {
+            color: #333;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .strategy-card .return-rate {
+            color: #667eea;
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .strategy-card .description {
+            color: #666;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .risk-baixo {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .risk-medio {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .risk-alto {
+            background: #fce4ec;
+            color: #c62828;
+        }
+
+        .comparison-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .comparison-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .profile-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .profile-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .profile-card:hover {
+            border-color: #667eea;
+            transform: translateY(-3px);
+        }
+
+        .profile-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        .profile-card .profile-description {
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .profile-card .allocation {
+            font-size: 0.9em;
+            color: #888;
+            margin-top: 10px;
+        }
+
+        .info-section {
+            margin-top: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border-radius: 15px;
+        }
+
+        .info-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .info-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .info-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .info-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .strategies-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 Simulador de Estratégias Financeiras</h1>
+            <p>Aprenda sobre investimentos de forma prática e visual</p>
+        </header>
+
+        <div class="content">
+            <div class="input-section">
+                <h2 style="margin-bottom: 25px; color: #333;">Simule seu Investimento</h2>
+                <div class="input-group">
+                    <label for="valor">Valor a Investir (R$)</label>
+                    <input type="number" id="valor" placeholder="Ex: 10000" value="10000">
+                </div>
+                <div class="input-group">
+                    <label for="prazo">Prazo (anos)</label>
+                    <input type="number" id="prazo" placeholder="Ex: 5" value="5">
+                </div>
+                <button class="btn-simulate">Simular Investimentos</button>
+            </div>
+
+            <h2 style="margin-bottom: 25px; color: #333; font-size: 1.8em;">Tipos de Investimento</h2>
+            
+            <div class="strategies-grid">
+                <div class="strategy-card">
+                    <div class="strategy-header">
+                        <div class="strategy-icon icon-poupanca">🏦</div>
+                        <div>
+                            <h3>Poupança</h3>
+                            <div class="return-rate">~6,17% ao ano</div>
+                        </div>
+                    </div>
+                    <p class="description">
+                        A forma mais tradicional e segura de poupar dinheiro no Brasil. Possui liquidez diária e é garantida pelo FGC até R$ 250 mil.
+                    </p>
+                    <span class="risk-badge risk-baixo">Risco Muito Baixo</span>
+                </div>
+
+                <div class="strategy-card">
+                    <div class="strategy-header">
+                        <div class="strategy-icon icon-cdb">📊</div>
+                        <div>
+                            <h3>CDB</h3>
+                            <div class="return-rate">~10-13% ao ano</div>
+                        </div>
+                    </div>
+                    <p class="description">
+                        Certificado de Depósito Bancário. Você empresta dinheiro ao banco e recebe juros. Também tem garantia do FGC.
+                    </p>
+                    <span class="risk-badge risk-baixo">Risco Baixo</span>
+                </div>
+
+                <div class="strategy-card">
+                    <div class="strategy-header">
+                        <div class="strategy-icon icon-fundos">💼</div>
+                        <div>
+                            <h3>Fundos de Investimento</h3>
+                            <div class="return-rate">~8-15% ao ano</div>
+                        </div>
+                    </div>
+                    <p class="description">
+                        Gestão profissional do seu dinheiro. O gestor investe em diversos ativos buscando rentabilidade acima da média.
+                    </p>
+                    <span class="risk-badge risk-medio">Risco Médio</span>
+                </div>
+
+                <div class="strategy-card">
+                    <div class="strategy-header">
+                        <div class="strategy-icon icon-acoes">📈</div>
+                        <div>
+                            <h3>Ações</h3>
+                            <div class="return-rate">~12-20% ao ano</div>
+                        </div>
+                    </div>
+                    <p class="description">
+                        Compra de participações em empresas. Alto potencial de retorno, mas com oscilações e riscos maiores no curto prazo.
+                    </p>
+                    <span class="risk-badge risk-alto">Risco Alto</span>
+                </div>
+
+                <div class="strategy-card">
+                    <div class="strategy-header">
+                        <div class="strategy-icon icon-cripto">₿</div>
+                        <div>
+                            <h3>Criptomoedas</h3>
+                            <div class="return-rate">Variável (volátil)</div>
+                        </div>
+                    </div>
+                    <p class="description">
+                        Ativos digitais descentralizados. Altíssimo potencial de ganho, mas também de perda. Requer estudo aprofundado.
+                    </p>
+                    <span class="risk-badge risk-alto">Risco Muito Alto</span>
+                </div>
+            </div>
+
+            <div class="comparison-section">
+                <h2>Perfis de Investidor</h2>
+                <div class="profile-cards">
+                    <div class="profile-card">
+                        <h3>🛡️ Conservador</h3>
+                        <p class="profile-description">
+                            Prioriza segurança e previsibilidade. Aceita retornos menores em troca de baixo risco.
+                        </p>
+                        <div class="allocation">
+                            <strong>Sugestão:</strong><br>
+                            70% Poupança/CDB<br>
+                            30% Fundos conservadores
+                        </div>
+                    </div>
+
+                    <div class="profile-card">
+                        <h3>⚖️ Moderado</h3>
+                        <p class="profile-description">
+                            Busca equilíbrio entre segurança e rentabilidade. Aceita algum risco calculado.
+                        </p>
+                        <div class="allocation">
+                            <strong>Sugestão:</strong><br>
+                            50% CDB/Fundos<br>
+                            40% Ações<br>
+                            10% Outros
+                        </div>
+                    </div>
+
+                    <div class="profile-card">
+                        <h3>🚀 Arrojado</h3>
+                        <p class="profile-description">
+                            Foca em máxima rentabilidade no longo prazo. Aceita alta volatilidade.
+                        </p>
+                        <div class="allocation">
+                            <strong>Sugestão:</strong><br>
+                            60% Ações<br>
+                            20% Fundos<br>
+                            20% Cripto/Outros
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h2>💡 Conceitos Importantes</h2>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h4>Juros Compostos</h4>
+                        <p>São os "juros sobre juros". Seu dinheiro cresce exponencialmente ao longo do tempo, pois os rendimentos também geram novos rendimentos.</p>
+                    </div>
+
+                    <div class="info-card">
+                        <h4>Liquidez</h4>
+                        <p>É a facilidade de resgatar seu dinheiro. A poupança tem liquidez diária, enquanto alguns investimentos só podem ser resgatados no vencimento.</p>
+                    </div>
+
+                    <div class="info-card">
+                        <h4>Diversificação</h4>
+                        <p>Não coloque todos os ovos na mesma cesta. Distribuir investimentos reduz riscos e aumenta as chances de bons retornos.</p>
+                    </div>
+
+                    <div class="info-card">
+                        <h4>Risco x Retorno</h4>
+                        <p>Geralmente, quanto maior o potencial de ganho, maior o risco de perda. É fundamental conhecer seu perfil antes de investir.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>📚 Simulador Educacional de Investimentos | Aprender para Crescer 💰</p>
+            <p style="margin-top: 10px; font-size: 0.9em; opacity: 0.8;">
+                Os valores apresentados são estimativas baseadas em médias históricas e não representam garantia de rentabilidade futura.
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // Taxas médias anuais dos investimentos
+        const investimentos = {
+            poupanca: { nome: 'Poupança', taxa: 0.0617, cor: '#2196F3' },
+            cdb: { nome: 'CDB', taxa: 0.115, cor: '#9C27B0' },
+            fundos: { nome: 'Fundos', taxa: 0.115, cor: '#FF9800' },
+            acoes: { nome: 'Ações', taxa: 0.16, cor: '#4CAF50' },
+            cripto: { nome: 'Criptomoedas', taxa: 0.25, cor: '#E91E63' }
+        };
+
+        // Função para calcular juros compostos
+        function calcularJurosCompostos(valorInicial, taxa, anos) {
+            return valorInicial * Math.pow(1 + taxa, anos);
+        }
+
+        // Função para formatar moeda
+        function formatarMoeda(valor) {
+            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        // Função para criar o gráfico de barras
+        function criarGrafico(resultados) {
+            const valores = Object.values(resultados);
+            const maxValor = Math.max(...valores);
+
+            let html = '<div style="margin-top: 30px;">';
+            html += '<h2 style="margin-bottom: 20px; color: #333; font-size: 1.8em;">📊 Comparação de Rendimentos</h2>';
+            html += '<div style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">';
+
+            for (let [tipo, valor] of Object.entries(resultados)) {
+                const percentual = (valor / maxValor) * 100;
+                const investimento = investimentos[tipo];
+                
+                html += `
+                    <div style="margin-bottom: 25px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span style="font-weight: 600; color: #333; font-size: 1.1em;">${investimento.nome}</span>
+                            <span style="font-weight: 700; color: ${investimento.cor}; font-size: 1.2em;">${formatarMoeda(valor)}</span>
+                        </div>
+                        <div style="background: #f0f0f0; height: 35px; border-radius: 10px; overflow: hidden; position: relative;">
+                            <div style="background: linear-gradient(90deg, ${investimento.cor}, ${investimento.cor}dd); height: 100%; width: ${percentual}%; transition: width 1s ease; display: flex; align-items: center; padding-left: 15px; color: white; font-weight: 600;">
+                                ${percentual.toFixed(1)}%
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += '</div></div>';
+            return html;
+        }
+
+        // Função para criar a tabela de evolução
+        function criarTabelaEvolucao(valorInicial, anos) {
+            let html = '<div style="margin-top: 30px;">';
+            html += '<h2 style="margin-bottom: 20px; color: #333; font-size: 1.8em;">📈 Evolução Ano a Ano</h2>';
+            html += '<div style="overflow-x: auto;">';
+            html += '<table style="width: 100%; background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">';
+            html += '<thead><tr style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">';
+            html += '<th style="padding: 15px; text-align: left;">Ano</th>';
+            
+            for (let tipo in investimentos) {
+                html += `<th style="padding: 15px; text-align: right;">${investimentos[tipo].nome}</th>`;
+            }
+            html += '</tr></thead><tbody>';
+
+            for (let ano = 0; ano <= anos; ano++) {
+                html += `<tr style="border-bottom: 1px solid #f0f0f0; ${ano % 2 === 0 ? 'background: #fafafa;' : ''}">`;
+                html += `<td style="padding: 15px; font-weight: 600; color: #667eea;">${ano}</td>`;
+                
+                for (let tipo in investimentos) {
+                    const valor = calcularJurosCompostos(valorInicial, investimentos[tipo].taxa, ano);
+                    html += `<td style="padding: 15px; text-align: right; font-weight: 500;">${formatarMoeda(valor)}</td>`;
+                }
+                html += '</tr>';
+            }
+
+            html += '</tbody></table></div></div>';
+            return html;
+        }
+
+        // Função para criar cards de resumo
+        function criarResumo(valorInicial, resultados, anos) {
+            let html = '<div style="margin-top: 30px;">';
+            html += '<h2 style="margin-bottom: 20px; color: #333; font-size: 1.8em;">💼 Resumo dos Investimentos</h2>';
+            html += '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">';
+
+            for (let [tipo, valorFinal] of Object.entries(resultados)) {
+                const investimento = investimentos[tipo];
+                const rendimento = valorFinal - valorInicial;
+                const rentabilidadeTotal = ((valorFinal / valorInicial - 1) * 100).toFixed(2);
+                
+                html += `
+                    <div style="background: white; padding: 25px; border-radius: 15px; border-left: 5px solid ${investimento.cor}; box-shadow: 0 5px 20px rgba(0,0,0,0.1); transition: transform 0.3s;">
+                        <h3 style="color: ${investimento.cor}; margin-bottom: 15px; font-size: 1.4em;">${investimento.nome}</h3>
+                        <div style="margin-bottom: 10px;">
+                            <div style="color: #888; font-size: 0.9em; margin-bottom: 5px;">Valor Final</div>
+                            <div style="color: #333; font-size: 1.5em; font-weight: 700;">${formatarMoeda(valorFinal)}</div>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <div style="color: #888; font-size: 0.9em; margin-bottom: 5px;">Rendimento</div>
+                            <div style="color: ${investimento.cor}; font-size: 1.2em; font-weight: 600;">+ ${formatarMoeda(rendimento)}</div>
+                        </div>
+                        <div>
+                            <div style="color: #888; font-size: 0.9em; margin-bottom: 5px;">Rentabilidade Total</div>
+                            <div style="color: #333; font-size: 1.1em; font-weight: 600;">${rentabilidadeTotal}%</div>
+                        </div>
+                        <div style="margin-top: 15px; padding-top: 15px; border-top: 2px solid #f0f0f0; font-size: 0.85em; color: #666;">
+                            Taxa anual: ${(investimento.taxa * 100).toFixed(2)}% a.a.
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += '</div></div>';
+            return html;
+        }
+
+        // Função principal de simulação
+        function simular() {
+            const valorInicial = parseFloat(document.getElementById('valor').value) || 0;
+            const anos = parseInt(document.getElementById('prazo').value) || 0;
+
+            if (valorInicial <= 0 || anos <= 0) {
+                alert('Por favor, insira valores válidos para o investimento e o prazo!');
+                return;
+            }
+
+            // Calcular resultados
+            const resultados = {};
+            for (let tipo in investimentos) {
+                resultados[tipo] = calcularJurosCompostos(valorInicial, investimentos[tipo].taxa, anos);
+            }
+
+            // Remover resultados anteriores
+            const resultadosAntigos = document.getElementById('resultados');
+            if (resultadosAntigos) {
+                resultadosAntigos.remove();
+            }
+
+            // Criar div de resultados
+            const divResultados = document.createElement('div');
+            divResultados.id = 'resultados';
+            divResultados.innerHTML = criarResumo(valorInicial, resultados, anos) + 
+                                      criarGrafico(resultados) + 
+                                      criarTabelaEvolucao(valorInicial, anos);
+
+            // Adicionar após a seção de input
+            const inputSection = document.querySelector('.input-section');
+            inputSection.parentNode.insertBefore(divResultados, inputSection.nextSibling);
+
+            // Scroll suave até os resultados
+            divResultados.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Adicionar evento ao botão
+        document.querySelector('.btn-simulate').addEventListener('click', simular);
+
+        // Permitir simular com Enter
+        document.getElementById('valor').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') simular();
+        });
+
+        document.getElementById('prazo').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') simular();
+        });
+    </script>
+</body>
+</html>
